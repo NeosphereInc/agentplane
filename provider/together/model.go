@@ -21,11 +21,15 @@ type Model struct {
 	APIKey     string
 	BaseURL    string // Defaults to the Together v1 API.
 	HTTPClient *http.Client
+}
 
-	// Optional sampling settings; zero values are not sent.
+// Options are per-request settings read from engine.Request.Options. Zero
+// values are not sent, leaving Together's defaults.
+type Options struct {
 	Temperature     *float64
 	ReasoningEffort string // For example "low", "medium" or "high".
 	MaxTokens       int
+	Reasoning       *bool // Toggles thinking on hybrid models.
 }
 
 const togetherBaseURL = "https://api.together.xyz/v1"
@@ -166,14 +170,18 @@ func (m Model) Generate(ctx context.Context, req engine.Request) ([]engine.Block
 		return nil, err
 	}
 	payload := map[string]any{"model": m.Name, "messages": messages}
-	if m.Temperature != nil {
-		payload["temperature"] = *m.Temperature
+	opts, _ := req.Options.(Options)
+	if opts.Temperature != nil {
+		payload["temperature"] = *opts.Temperature
 	}
-	if m.ReasoningEffort != "" {
-		payload["reasoning_effort"] = m.ReasoningEffort
+	if opts.ReasoningEffort != "" {
+		payload["reasoning_effort"] = opts.ReasoningEffort
 	}
-	if m.MaxTokens > 0 {
-		payload["max_tokens"] = m.MaxTokens
+	if opts.MaxTokens > 0 {
+		payload["max_tokens"] = opts.MaxTokens
+	}
+	if opts.Reasoning != nil {
+		payload["reasoning"] = map[string]bool{"enabled": *opts.Reasoning}
 	}
 	if len(req.Tools) > 0 {
 		tools := make([]map[string]any, 0, len(req.Tools))

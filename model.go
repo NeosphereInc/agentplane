@@ -37,6 +37,7 @@ type Request struct {
 	System   string
 	Messages []Message
 	Tools    []ToolDefinition
+	Options  any // Provider-specific settings, such as together.Options. The engine passes it through unread.
 }
 
 // Model generates the next assistant message. Treat request data as read-only.

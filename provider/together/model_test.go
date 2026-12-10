@@ -104,7 +104,7 @@ func TestChatCompletesTwoCallsToSameTool(t *testing.T) {
 	}
 }
 
-func TestGenerateSendsOnlySetSampling(t *testing.T) {
+func TestGenerateSendsOnlySetOptions(t *testing.T) {
 	var bodies []map[string]any
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var body map[string]any
@@ -113,19 +113,22 @@ func TestGenerateSendsOnlySetSampling(t *testing.T) {
 		io.WriteString(w, `{"choices":[{"message":{"role":"assistant","content":"ok"}}]}`)
 	}))
 	defer srv.Close()
-	temperature := 0.6
-	for _, m := range []together.Model{{}, {Temperature: &temperature, ReasoningEffort: "low", MaxTokens: 3072}} {
-		m.BaseURL, m.HTTPClient = srv.URL, srv.Client()
-		if _, err := m.Generate(t.Context(), engine.Request{}); err != nil {
+	temperature, reasoning := 0.6, false
+	m := together.Model{BaseURL: srv.URL, HTTPClient: srv.Client()}
+	for _, opts := range []any{nil, "other provider", together.Options{Temperature: &temperature, ReasoningEffort: "low", MaxTokens: 3072, Reasoning: &reasoning}} {
+		if _, err := m.Generate(t.Context(), engine.Request{Options: opts}); err != nil {
 			t.Fatal(err)
 		}
 	}
-	for _, key := range []string{"temperature", "reasoning_effort", "max_tokens"} {
-		if _, ok := bodies[0][key]; ok {
-			t.Errorf("unset %s was sent", key)
+	for _, b := range bodies[:2] {
+		for _, key := range []string{"temperature", "reasoning_effort", "max_tokens", "reasoning"} {
+			if _, ok := b[key]; ok {
+				t.Errorf("unset %s was sent", key)
+			}
 		}
 	}
-	if b := bodies[1]; b["temperature"] != 0.6 || b["reasoning_effort"] != "low" || b["max_tokens"] != 3072.0 {
+	if b := bodies[2]; b["temperature"] != 0.6 || b["reasoning_effort"] != "low" || b["max_tokens"] != 3072.0 ||
+		fmt.Sprint(b["reasoning"]) != "map[enabled:false]" {
 		t.Errorf("sampling not sent: %v", b)
 	}
 }
