@@ -21,28 +21,27 @@ Today the signed macOS binary runs agents that call tools, exchange messages and
 
 ## Quick start
 
-Run the agent as a non-root user. **Download a release** for macOS from [Releases](https://github.com/NeosphereInc/agentplane/releases). On an Intel Mac, use `darwin-amd64` instead of `darwin-arm64`.
+Download for Apple silicon:
 
 ```sh
-curl -fLO https://github.com/NeosphereInc/agentplane/releases/latest/download/agent-engine-darwin-arm64
-curl -fLO https://github.com/NeosphereInc/agentplane/releases/latest/download/SHA256SUMS
-shasum -a 256 --ignore-missing -c SHA256SUMS
-mv agent-engine-darwin-arm64 agent-engine && chmod +x agent-engine
+curl -fL -o agent-engine https://github.com/NeosphereInc/agentplane/releases/latest/download/agent-engine-darwin-arm64 && chmod +x agent-engine
 ```
 
-From the directory that holds `agent-engine`, start it and open the **Chat** link it prints, such as `http://127.0.0.1:8080/?token=…`. The token is new at each start and signs your browser in to the agent form with an HttpOnly cookie; other local programs can chat but cannot read or change the agent.
+Or for Intel:
+
+```sh
+curl -fL -o agent-engine https://github.com/NeosphereInc/agentplane/releases/latest/download/agent-engine-darwin-amd64 && chmod +x agent-engine
+```
+
+Run it:
 
 ```sh
 ./agent-engine
 ```
 
-The first visit shows the agent form. Choose a provider, enter the model, such as `Qwen/Qwen3.5-9B` on Together AI, and paste your API key; secret fields stay masked until you select the eye. Add MCP servers such as `https://learn.microsoft.com/api/mcp`, pick a workspace and switch on **Spawn agents**, then select **Create agent**. The engine saves the configuration, keys included, sealed in `./agentplane-config/` and brings the agent back at the next start without the form. The gear beside **New chat** reopens the form; saving restarts the agent and keeps every session.
+Open the Chat link it prints, `http://127.0.0.1:8080/?token=…` by default, and fill in the agent form.
 
-A local workspace without a workdir lives in the system temp directory, encrypted with a key held only in memory, and is deleted when the agent stops. With a workdir it stays across restarts, and **Copy from local folder** starts each new session’s workspace with that folder’s text files.
-
-Turn on **Profile this turn** before sending a message, then click **Agent Trace** to open that turn in a new Perfetto tab or use the arrow to download its trace. The trace covers the work the message starts in every agent and is ready once the session is idle.
-
-![Profile this turn is on. The agent spawned a fact-checker, which read notes/brief.txt from the workspace; the open fold lists each agent message, and the turn's Agent Trace is ready on the right.](assets/agent-chat.png)
+![The chat UI with a turn's agent messages folded above the reply and its trace on the right.](assets/agent-chat.png)
 
 ### Example: profile a fact-checker
 
