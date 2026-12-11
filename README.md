@@ -89,60 +89,6 @@ To use OpenAI, choose **OpenAI** as the provider in the agent form and enter a m
 
 To send a request once to a second model when `model` is missing (HTTP 404) or fails with HTTP 429, 500, 502 or 503 or a network error, set `fallback_model`. Agents retry those failures first; the chat endpoint does not.
 
-## Interfaces
-
-**Agent configuration.** `POST /agent` creates the agent from an `AgentConfigRequest` JSON body and answers `201`, or `409` while an agent runs. `PUT /agent` creates or replaces it; the running agent stops, the new one starts with the same sessions, and an invalid body leaves the old one running. `GET /agent` returns the configuration, or `404` before one exists. Each request must carry `X-AgentPlane-UI: 1`, the cookie that opening the Chat link sets and, unless it is a `GET`, an `Origin` matching the engine’s own loopback address; `/agent/secrets`, `/api/mcp/` and `/ui/traces` need the same. The body allows no unknown fields.
-
-| Field | Meaning |
-| --- | --- |
-| `provider` | `together` (the default), `openai` or `custom`. |
-| `base_url` | With `custom` only: the OpenAI-compatible API base URL. |
-| `model`, `fallback_model` | The model, and one tried once when it is missing or fails. |
-| `api_key` | Secret: the provider key. |
-| `system` | The system prompt. |
-| `mcp_servers` | Rows of `url`, an optional `name` (`server-N` by default), and either `bearer_token` (secret) or `oauth` {`issuer`, `client_id`, `client_secret` (secret), `scopes`}. |
-| `sandbox` | The workspace, described under Sandbox above. |
-| `spawn_agents` | Gives agents the spawn and message tools. |
-| `allowed_worker_tools` | Regular expressions for the external tools spawned agents receive. |
-| `profiling`, `trace_output`, `profiling_token` (secret) | Tracing; see Observability. |
-| `allowed_origins` | Other browser origins allowed to call the chat routes: `/v1/models`, `/groups/{id}/v1/chat/completions`, `/groups` and `/groups/events`. |
-
-Every secret field comes back from `GET` as a mask and never reaches a log. Send a mask back unchanged to keep the saved secret, unless where it goes changed: a new `provider` or `base_url` for `api_key`, a new server `url` or `issuer` for an MCP secret, or a new sandbox `provider` or `id` for its `api_key` needs the secret entered again. `GET /agent/secrets` lists their JSON paths, which the form masks.
-
-**Chat endpoint.** Each chat is a session that the agent remembers. Send the model name `agent` and the new user message to `POST /groups/{id}/v1/chat/completions`, where `{id}` is the session’s ID of 1 to 64 letters, digits, hyphens or underscores. The agent answers the last user message and keeps the rest of the session itself. Your client can receive a complete reply or request a stream. `GET /groups` lists the sessions, latest message first. `GET /groups/events` streams every session’s messages, including its agents’ messages, as server-sent events and replays those after `Last-Event-ID`.
-
-**Keeping sessions across restarts.** `agent-engine` keeps every session’s messages in `./agentplane-messages/` and the agent’s configuration, keys included, and its MCP grants in `./agentplane-config/`, and restores them at the next start; `-messages-audit-path DIR` and `-agent-config-audit-path DIR` move them, and an empty path keeps them in memory only, so the form appears at every start. Both are sealed with AES-256-GCM under a key from `AGENTPLANE_CONFIG_AUDIT_KEY` (32 bytes in standard base64) or else your macOS Keychain, created on first use, and a file that does not open with that key stops startup. Without a key store the files are plaintext, with mode `0600` in `0700` directories. Local workspaces last across restarts when the sandbox has a `workdir`.
-
-**MCP tools.** An agent can call tools exposed by a connected Model Context Protocol (MCP) server. For workspace files, the host grants the agent permission to read, write, or both.
-
-
-### Connect Gmail tools
-
-Add this server to `mcp_servers` to use Gmail’s `list_labels` tool. In the agent form, add a server with this URL and fill its **OAuth** fields with the client ID and client secret from your Google Desktop OAuth app.
-
-```json
-{
-  "name": "gmail",
-  "url": "https://gmailmcp.googleapis.com/mcp/v1self",
-  "oauth": {
-    "issuer": "https://accounts.google.com",
-    "client_id": "<your-desktop-client-id>",
-    "client_secret": "<your-desktop-client-secret>",
-    "scopes": ["https://www.googleapis.com/auth/gmail.labels.readonly"]
-  }
-}
-```
-
-Open the Chat URL and select **Connect** beside the server, **gmail** when its `name` is set through the API and otherwise `server-N` by its row. After you authorize the app, the next turn can use the connected tools. `agent-engine` reconnects them at the next start unless `-agent-config-audit-path` is empty.
-
-## Next design milestone — U.S. federal deployments
-
-A downloadable open-source binary cannot earn a FedRAMP designation. For an in-scope cloud service, assessment covers the specific offering and its deployment boundary. An agency that operates the engine in its own system makes its own authorization decision. [Federal policy on FedRAMP scope](https://www.fedramp.gov/resources/documents/FedRAMP_Policy_Memo.pdf#page=5)
-
-The next design will map LLM providers’ inference endpoints, sandbox providers, trace destinations and credential handling to the controls and evidence a deployment needs. Two concrete targets are restricting connections to approved destinations and shipping a software bill of materials with signed build provenance. [NIST SP 800-53 Rev. 5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
-
-For the public repository, a separate goal is to publish the project’s self-assessment against the OpenSSF Best Practices passing criteria so anyone can inspect the evidence. [OpenSSF Best Practices](https://www.bestpractices.dev/en)
-
 ## Applications
 
 Each engine is one agent behind an OpenAI-compatible endpoint, with its own config, tools, workspace and traces. That makes it a building block for these system designs.
