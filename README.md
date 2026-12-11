@@ -8,7 +8,7 @@ AgentPlane is the first sandbox agent manager that is built from first principle
 
 The control plane is the state AgentPlane maintains in the engine process. It tracks the agent mesh, conversation history, and which tools each agent can call. It also holds any generated workspace encryption keys, in memory only. The LLM provider is the brain for hire. It uses the context the engine supplies to decide how to respond and which tools to call.
 
-AgentPlane is designed to coordinate thousands of data plane nodes per user session. Each data plane node, such as an MCP server or a sandbox, exposes tools an agent can call. A compute sandbox exposes file tools. A Gmail MCP server exposes mail tools.
+AgentPlane is designed to coordinate thousands of data plane nodes per user session. Each data plane node is an agent the control plane spawns. Data plane agents can take on a variety of tasks, but they always reach external services, such as MCP servers and sandboxes, through the control plane gateway.
 
 Using a fully composable, bottom-up, first-principles-based design for an agent runtime, we are able to achieve the following qualities in our agent runtime:
 
