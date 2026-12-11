@@ -1,0 +1,217 @@
+<svg viewBox="0 0 815 795" width="815" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    text { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif; }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="2" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L8,4 L0,8 L2,4 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrow-blue" markerWidth="8" markerHeight="8" refX="2" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L8,4 L0,8 L2,4 z" fill="#3b82f6"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="8" markerHeight="8" refX="2" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L8,4 L0,8 L2,4 z" fill="#22c55e"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="8" markerHeight="8" refX="2" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L8,4 L0,8 L2,4 z" fill="#ef4444"/>
+    </marker>
+  </defs>
+
+  <text x="400" y="32" font-size="16" font-weight="600" fill="#1e293b" text-anchor="middle">AgentPlane: one genesis, one mesh of agents per group</text>
+
+  <!-- Layer 1: grouping boxes -->
+  <!-- Storage plane: x=40 y=120 w=200 h=213, bottom=333 -->
+  <rect x="40" y="120" width="200" height="213" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="6,4"/>
+  <text x="50" y="134" font-size="11" fill="#64748b">Storage plane</text>
+  <text x="50" y="148" font-size="10" fill="#64748b">disjoint from the data plane</text>
+  <!-- Data plane: x=40 y=380 w=720 h=148, bottom=528 -->
+  <rect x="40" y="380" width="720" height="155" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="6,4"/>
+  <text x="450" y="515" font-size="11" fill="#64748b">Data plane</text>
+  <text x="450" y="528" font-size="10" fill="#64748b">one mesh of agents per group</text>
+
+  <!-- Layer 2: connectors -->
+  <!-- Genesis to external services: one shared MCP line -->
+  <path d="M470,130 C 470,92 520,82 549,82" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="508" y="70" font-size="10" fill="#64748b" text-anchor="middle">MCP</text>
+  <!-- Genesis to telemetry hub -->
+  <path d="M505,171 L 539,171" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="527" y="163" font-size="10" fill="#64748b" text-anchor="middle">spans</text>
+  <!-- Storage to genesis: per-group workspaces and audit files -->
+  <path d="M225,177 C 262,177 262,155 300,155" fill="none" stroke="#3b82f6" stroke-width="1.5"/>
+  <path d="M225,218 C 262,218 262,170 300,170" fill="none" stroke="#22c55e" stroke-width="1.5"/>
+  <path d="M225,259 C 262,259 262,185 300,185" fill="none" stroke="#ef4444" stroke-width="1.5"/>
+  <path d="M225,300 C 262,300 262,200 300,200" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <!-- Genesis to each group mesh -->
+  <path d="M360,226 C 360,360 170,345 170,389" fill="none" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <path d="M400,226 L 400,389" fill="none" stroke="#22c55e" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+  <path d="M440,226 C 440,360 630,345 630,389" fill="none" stroke="#ef4444" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+
+  <!-- Layer 3: boxes and text -->
+  <!-- External services: x=560 y=55 w=200 h=54 -->
+  <rect x="560" y="55" width="200" height="54" rx="10" fill="#f3e8ff" stroke="#a855f7"/>
+  <text x="660" y="77" font-size="12" fill="#6b21a8" text-anchor="middle">External services</text>
+  <text x="660" y="95" font-size="10" fill="#6b21a8" text-anchor="middle">MCP servers</text>
+
+
+  <!-- Telemetry hub: x=550 y=125 w=210 h=207, bottom=332 -->
+  <rect x="550" y="125" width="210" height="207" rx="10" fill="#f8fafc" stroke="#64748b"/>
+  <text x="655" y="143" font-size="12" font-weight="600" fill="#1e293b" text-anchor="middle">Telemetry hub</text>
+  <text x="655" y="158" font-size="10" fill="#64748b" text-anchor="middle">Perfetto · OpenTelemetry (OTLP)</text>
+  <rect x="562" y="168" width="186" height="48" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+  <rect x="572" y="189" width="5" height="20" fill="#3b82f6"/>
+  <rect x="578" y="201" width="5" height="8" fill="#22c55e"/>
+  <rect x="586" y="183" width="5" height="26" fill="#3b82f6"/>
+  <rect x="592" y="197" width="5" height="12" fill="#22c55e"/>
+  <rect x="600" y="195" width="5" height="14" fill="#3b82f6"/>
+  <rect x="606" y="203" width="5" height="6" fill="#22c55e"/>
+  <rect x="614" y="179" width="5" height="30" fill="#3b82f6"/>
+  <rect x="620" y="193" width="5" height="16" fill="#22c55e"/>
+  <path d="M570,209 L 628,209" stroke="#94a3b8" stroke-width="1"/>
+  <text x="636" y="183" font-size="11" fill="#1e293b">Token histogram</text>
+  <text x="636" y="197" font-size="9" fill="#64748b">Input vs. output</text>
+  <text x="636" y="208" font-size="9" fill="#64748b">per model call</text>
+  <rect x="562" y="220" width="186" height="48" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+  <rect x="570" y="227" width="56" height="10" fill="#cbd5e1"/>
+  <rect x="570" y="239" width="32" height="10" fill="#fde68a"/>
+  <rect x="604" y="239" width="22" height="10" fill="#fde68a"/>
+  <rect x="572" y="251" width="14" height="10" fill="#bfdbfe"/>
+  <rect x="588" y="251" width="12" height="10" fill="#bbf7d0"/>
+  <rect x="606" y="251" width="16" height="10" fill="#bfdbfe"/>
+  <text x="636" y="235" font-size="11" fill="#1e293b">Trace icicle</text>
+  <text x="636" y="249" font-size="9" fill="#64748b">Tool calls into</text>
+  <text x="636" y="260" font-size="9" fill="#64748b">file reads, writes</text>
+  <rect x="562" y="272" width="186" height="48" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+  <path d="M570,313 L 628,313" stroke="#94a3b8" stroke-width="1"/>
+  <polyline points="570,305 578,300 586,303 594,296 602,281 610,299 618,302 626,297" fill="none" stroke="#a855f7" stroke-width="1.5"/>
+  <circle cx="602" cy="281" r="2.5" fill="#ef4444"/>
+  <text x="636" y="287" font-size="11" fill="#1e293b">Request duration</text>
+  <text x="636" y="301" font-size="9" fill="#64748b">Across runs; peaks</text>
+  <text x="636" y="312" font-size="9" fill="#64748b">flag slow requests</text>
+
+  <!-- Genesis control plane: x=300 y=135 w=200 h=86, bottom=221 -->
+  <rect x="300" y="135" width="200" height="86" rx="8" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="400" y="156" font-size="12" font-weight="600" fill="#b45309" text-anchor="middle">Genesis Gateway</text>
+  <text x="400" y="171" font-size="11" fill="#b45309" text-anchor="middle">control plane</text>
+  <text x="400" y="190" font-size="10" fill="#b45309" text-anchor="middle">MCP connections, file tools,</text>
+  <text x="400" y="204" font-size="10" fill="#b45309" text-anchor="middle">messaging, routing</text>
+
+  <!-- Storage items: x=55 w=170, right edge=225 -->
+  <rect x="55" y="159" width="170" height="36" rx="6" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="140" y="181" font-size="11" fill="#1e40af" text-anchor="middle">Workspace · group X</text>
+  <rect x="55" y="200" width="170" height="36" rx="6" fill="#d1fae5" stroke="#22c55e"/>
+  <text x="140" y="222" font-size="11" fill="#166534" text-anchor="middle">Workspace · group Z</text>
+  <rect x="55" y="241" width="170" height="36" rx="6" fill="#fce7f3" stroke="#ef4444"/>
+  <text x="140" y="263" font-size="11" fill="#9d174d" text-anchor="middle">Workspace · group Y</text>
+  <rect x="55" y="282" width="170" height="36" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-dasharray="4,3"/>
+  <text x="140" y="304" font-size="11" fill="#64748b" text-anchor="middle">Audit files (optional)</text>
+
+  <!-- Group X: x=70 y=400 w=200 h=100; full mesh a-b-c -->
+  <rect x="70" y="400" width="200" height="100" rx="8" fill="#ffffff" stroke="#3b82f6"/>
+  <text x="170" y="419" font-size="12" font-weight="600" fill="#1e40af" text-anchor="middle">Group X</text>
+  <path d="M170,442 L 140,478 L 200,478 Z" fill="none" stroke="#3b82f6" stroke-width="1.5"/>
+  <circle cx="170" cy="442" r="13" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="170" y="446" font-size="12" fill="#1e40af" text-anchor="middle">a</text>
+  <circle cx="140" cy="478" r="13" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="140" y="482" font-size="12" fill="#1e40af" text-anchor="middle">b</text>
+  <circle cx="200" cy="478" r="13" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="200" y="482" font-size="12" fill="#1e40af" text-anchor="middle">c</text>
+
+  <!-- Group Z: x=300 y=400 w=200 h=100; mesh m-a -->
+  <rect x="300" y="400" width="200" height="100" rx="8" fill="#ffffff" stroke="#22c55e"/>
+  <text x="400" y="419" font-size="12" font-weight="600" fill="#166534" text-anchor="middle">Group Z</text>
+  <path d="M370,460 L 430,460" fill="none" stroke="#22c55e" stroke-width="1.5"/>
+  <circle cx="370" cy="460" r="13" fill="#d1fae5" stroke="#22c55e"/>
+  <text x="370" y="464" font-size="12" fill="#166534" text-anchor="middle">m</text>
+  <circle cx="430" cy="460" r="13" fill="#d1fae5" stroke="#22c55e"/>
+  <text x="430" y="464" font-size="12" fill="#166534" text-anchor="middle">a</text>
+
+  <!-- Group Y: x=530 y=400 w=200 h=100; single agent o -->
+  <rect x="530" y="400" width="200" height="100" rx="8" fill="#ffffff" stroke="#ef4444"/>
+  <text x="630" y="419" font-size="12" font-weight="600" fill="#9d174d" text-anchor="middle">Group Y</text>
+  <circle cx="630" cy="460" r="13" fill="#fce7f3" stroke="#ef4444"/>
+  <text x="630" y="464" font-size="12" fill="#9d174d" text-anchor="middle">o</text>
+
+
+  <!-- Bottom row: chat (left) and model eval (right), both fed by the same groups -->
+  <!-- Chat lanes on the left margin: X x=55, Z x=70, Y x=85 -->
+  <path d="M70,470 Q 55,470 55,485 L 55,693 Q 55,708 70,708 L 108,708" fill="none" stroke="#3b82f6" stroke-width="1.2" stroke-dasharray="4,3" opacity="0.7"/>
+  <path d="M400,500 L 400,533 Q 400,548 385,548 L 85,548 Q 70,548 70,563 L 70,658 Q 70,673 85,673 L 108,673" fill="none" stroke="#22c55e" stroke-width="1.2" stroke-dasharray="4,3" opacity="0.7"/>
+  <path d="M630,500 L 630,545 Q 630,560 615,560 L 100,560 Q 85,560 85,575 L 85,623 Q 85,638 100,638 L 108,638" fill="none" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="4,3" opacity="0.7"/>
+  <!-- Eval inputs: replayed groups, and telemetry hub data down the right margin -->
+  <path d="M700,540 L 700,564" fill="none" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+  <text x="690" y="556" font-size="10" fill="#64748b" text-anchor="end">replay</text>
+  <path d="M765,300 Q 782,300 782,317 L 782,540 C 782,555 745,550 745,564" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="796" y="430" font-size="10" fill="#64748b" text-anchor="middle" transform="rotate(90 796 430)">telemetry hub data</text>
+
+  <g transform="translate(390,0)">
+  <!-- Eval window: x=40 y=575 w=330 h=195, bottom=770 -->
+  <rect x="40" y="575" width="330" height="195" rx="10" fill="#ffffff" stroke="#94a3b8"/>
+  <path d="M40,593 L 370,593" stroke="#e2e8f0"/>
+  <circle cx="54" cy="584" r="3.5" fill="#f87171"/>
+  <circle cx="66" cy="584" r="3.5" fill="#fbbf24"/>
+  <circle cx="78" cy="584" r="3.5" fill="#4ade80"/>
+  <text x="215" y="588" font-size="10" fill="#64748b" text-anchor="middle">Model eval · groups replayed</text>
+  <text x="55" y="612" font-size="10" fill="#64748b">Case</text>
+  <text x="160" y="612" font-size="10" fill="#64748b" text-anchor="middle">Expected</text>
+  <text x="250" y="612" font-size="10" fill="#64748b" text-anchor="middle">Got</text>
+  <text x="335" y="612" font-size="10" fill="#64748b" text-anchor="middle">Score</text>
+  <path d="M50,618 L 360,618" stroke="#e2e8f0"/>
+  <circle cx="59" cy="634" r="4" fill="#3b82f6"/>
+  <text x="69" y="638" font-size="11" fill="#1e293b">Group X</text>
+  <text x="160" y="638" font-size="11" fill="#1e293b" text-anchor="middle">3 tasks</text>
+  <text x="250" y="638" font-size="11" fill="#1e293b" text-anchor="middle">3 tasks</text>
+  <text x="335" y="638" font-size="12" font-weight="600" fill="#22c55e" text-anchor="middle">✓</text>
+  <circle cx="59" cy="659" r="4" fill="#22c55e"/>
+  <text x="69" y="663" font-size="11" fill="#1e293b">Group Z</text>
+  <text x="160" y="663" font-size="11" fill="#1e293b" text-anchor="middle">$12,400</text>
+  <text x="250" y="663" font-size="11" fill="#1e293b" text-anchor="middle">$12,400</text>
+  <text x="335" y="663" font-size="12" font-weight="600" fill="#22c55e" text-anchor="middle">✓</text>
+  <circle cx="59" cy="684" r="4" fill="#ef4444"/>
+  <text x="69" y="688" font-size="11" fill="#1e293b">Group Y</text>
+  <text x="160" y="688" font-size="11" fill="#1e293b" text-anchor="middle">Paris</text>
+  <text x="250" y="688" font-size="11" fill="#1e293b" text-anchor="middle">Lyon</text>
+  <text x="335" y="688" font-size="12" font-weight="600" fill="#ef4444" text-anchor="middle">✗</text>
+  <path d="M50,698 L 360,698" stroke="#e2e8f0"/>
+  <text x="55" y="714" font-size="10" fill="#64748b">Telemetry hub data vs. baseline (gray)</text>
+  <!-- Tokens per case: baseline y=758 -->
+  <text x="55" y="729" font-size="9" fill="#64748b">Tokens</text>
+  <rect x="100" y="736" width="7" height="22" fill="#cbd5e1"/><rect x="108" y="740" width="7" height="18" fill="#3b82f6"/>
+  <rect x="125" y="742" width="7" height="16" fill="#cbd5e1"/><rect x="133" y="744" width="7" height="14" fill="#22c55e"/>
+  <rect x="150" y="740" width="7" height="18" fill="#cbd5e1"/><rect x="158" y="728" width="7" height="30" fill="#ef4444"/>
+  <path d="M98,758 L 170,758" stroke="#94a3b8"/>
+  <!-- Latency per case -->
+  <text x="205" y="729" font-size="9" fill="#64748b">Latency</text>
+  <rect x="255" y="738" width="7" height="20" fill="#cbd5e1"/><rect x="263" y="742" width="7" height="16" fill="#3b82f6"/>
+  <rect x="280" y="744" width="7" height="14" fill="#cbd5e1"/><rect x="288" y="745" width="7" height="13" fill="#22c55e"/>
+  <rect x="305" y="740" width="7" height="18" fill="#cbd5e1"/><rect x="313" y="730" width="7" height="28" fill="#ef4444"/>
+  <path d="M253,758 L 325,758" stroke="#94a3b8"/>
+
+  </g>
+
+  <!-- Chat window: x=100 y=575 w=290 h=195, bottom=770 -->
+  <rect x="100" y="575" width="290" height="195" rx="10" fill="#ffffff" stroke="#94a3b8"/>
+  <path d="M100,593 L 390,593" stroke="#e2e8f0"/>
+  <circle cx="114" cy="584" r="3.5" fill="#f87171"/>
+  <circle cx="126" cy="584" r="3.5" fill="#fbbf24"/>
+  <circle cx="138" cy="584" r="3.5" fill="#4ade80"/>
+  <text x="255" y="588" font-size="10" fill="#64748b" text-anchor="middle">Chat · sessions are groups</text>
+  <rect x="101" y="594" width="99" height="175" fill="#f8fafc"/>
+  <path d="M200,593 L 200,770" stroke="#e2e8f0"/>
+  <rect x="108" y="625" width="86" height="26" rx="5" fill="#ffffff" stroke="#e2e8f0"/>
+  <circle cx="120" cy="638" r="4" fill="#ef4444"/>
+  <text x="130" y="642" font-size="11" fill="#1e293b">Group Y</text>
+  <rect x="108" y="660" width="86" height="26" rx="5" fill="#ffffff" stroke="#e2e8f0"/>
+  <circle cx="120" cy="673" r="4" fill="#22c55e"/>
+  <text x="130" y="677" font-size="11" fill="#1e293b">Group Z</text>
+  <rect x="108" y="695" width="86" height="26" rx="5" fill="#dbeafe" stroke="#3b82f6"/>
+  <circle cx="120" cy="708" r="4" fill="#3b82f6"/>
+  <text x="130" y="712" font-size="11" font-weight="600" fill="#1e40af">Group X</text>
+  <text x="212" y="616" font-size="12" font-weight="600" fill="#1e40af">Group X</text>
+  <rect x="280" y="626" width="102" height="24" rx="10" fill="#e2e8f0"/>
+  <text x="331" y="642" font-size="10" fill="#1e293b" text-anchor="middle">Plan launch week</text>
+  <rect x="212" y="658" width="130" height="24" rx="10" fill="#dbeafe"/>
+  <text x="222" y="674" font-size="10" fill="#1e40af">a: drafting timeline</text>
+  <rect x="212" y="688" width="130" height="24" rx="10" fill="#dbeafe"/>
+  <text x="222" y="704" font-size="10" fill="#1e40af">b: budget checks out</text>
+  <text x="212" y="742" font-size="10" font-style="italic" fill="#94a3b8">c: checking pricing…</text>
+</svg>
