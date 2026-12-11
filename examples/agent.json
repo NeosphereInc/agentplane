@@ -1,8 +1,0 @@
-{
-  "name": "my-agent",
-  "model": "Qwen/Qwen3.5-9B",
-  "api_key_env": "TOGETHER_API_KEY",
-  "spawn_agent_tools_enabled": true,
-  "mcp_servers": [{"url": "https://learn.microsoft.com/api/mcp"}],
-  "sandbox": {"root": "~/agentplane-demo", "permissions": ["read", "write"]}
-}

@@ -17,28 +17,17 @@ Using a fully composable, bottom-up, first-principles-based design for an agent 
 3) **Tracing.** Make each run explainable. Operators should be able to follow work across agents, diagnose failures, evaluate results and account for cost without exposing private content.
 4) **Compliance Ready.** Shorten the path to production for teams and enterprises running mission-critical workloads in compliance-heavy regulated environments. AgentPlane provides workspace permissions, encryption at rest, scoped tool access, and execution traces. These give your teams controls and evidence they can reuse when addressing FedRAMP, GDPR, or PCI DSS requirements.
 
-Today you can embed the standard-library Go core to build agents that call tools, exchange messages and return text or media. The native CLI serves an OpenAI-compatible Chat Completions endpoint, so you can keep your existing eval cases and grader.
-
-[Sandbox and sub-agent design](docs/subagent-processes.md) · [Tracing PRD](docs/agent-tracing-prd.md) · [Federal deployment milestone](#next-design-milestone--us-federal-deployments)
+Today the signed macOS binary runs agents that call tools, exchange messages and return text or media. It serves an OpenAI-compatible Chat Completions endpoint, so you can keep your existing eval cases and grader.
 
 ## Quick start
 
-Run the agent as a non-root user. Get the `agent-engine` binary in one of two ways.
-
-**Download a release** for macOS from [Releases](https://github.com/NeosphereInc/agentplane/releases). On an Intel Mac, use `darwin-amd64` instead of `darwin-arm64`.
+Run the agent as a non-root user. **Download a release** for macOS from [Releases](https://github.com/NeosphereInc/agentplane/releases). On an Intel Mac, use `darwin-amd64` instead of `darwin-arm64`.
 
 ```sh
 curl -fLO https://github.com/NeosphereInc/agentplane/releases/latest/download/agent-engine-darwin-arm64
 curl -fLO https://github.com/NeosphereInc/agentplane/releases/latest/download/SHA256SUMS
 shasum -a 256 --ignore-missing -c SHA256SUMS
 mv agent-engine-darwin-arm64 agent-engine && chmod +x agent-engine
-```
-
-**Or build from source** with Go 1.25 or later.
-
-```sh
-git clone https://github.com/NeosphereInc/agentplane.git && cd agentplane
-(cd cmd/agent-engine && go build -o ../../agent-engine .)
 ```
 
 From the directory that holds `agent-engine`, start it and open the **Chat** link it prints, such as `http://127.0.0.1:8080/?token=…`. The token is new at each start and signs your browser in to the agent form with an HttpOnly cookie; other local programs can chat but cannot read or change the agent.
@@ -49,7 +38,7 @@ From the directory that holds `agent-engine`, start it and open the **Chat** lin
 
 The first visit shows the agent form. Choose a provider, enter the model, such as `Qwen/Qwen3.5-9B` on Together AI, and paste your API key; secret fields stay masked until you select the eye. Add MCP servers such as `https://learn.microsoft.com/api/mcp`, pick a workspace and switch on **Spawn agents**, then select **Create agent**. The engine saves the configuration, keys included, sealed in `./agentplane-config/` and brings the agent back at the next start without the form. The gear beside **New chat** reopens the form; saving restarts the agent and keeps every session.
 
-A local workspace without a workdir lives in the system temp directory, encrypted with a key held only in memory, and is deleted when the agent stops. With a workdir it stays across restarts, and **Copy from local folder** starts each new session’s workspace with that folder’s text files. [Sandbox configuration](docs/subagent-processes.md#sandbox-configuration)
+A local workspace without a workdir lives in the system temp directory, encrypted with a key held only in memory, and is deleted when the agent stops. With a workdir it stays across restarts, and **Copy from local folder** starts each new session’s workspace with that folder’s text files.
 
 Turn on **Profile this turn** before sending a message, then click **Agent Trace** to open that turn in a new Perfetto tab or use the arrow to download its trace. The trace covers the work the message starts in every agent and is ready once the session is idle.
 
@@ -73,7 +62,7 @@ AgentPlane runs one Genesis Gateway as the control plane: it owns every MCP conn
 
 One `sandbox` configuration serves every session. With profiling on, a trace shows which workspace-relative path each file call used, how long it took and whether it succeeded. The trace omits file contents.
 
-The agent form’s **Workspace** section sets the `sandbox` object: a `provider` (`local`, `e2b`, `vercel` or `runtime`), its `api_key` and existing sandbox `id` for a cloud provider, an `encryption_key` and `workdir` for kept local workspaces, a `copy_local_workdir` folder of starting text files (hidden files and folders skipped, 64 MiB at most) and the granted `permissions`. Each session gets its own local workspace, shared with the agents it spawns. A cloud sandbox serves every session, and the folder is copied into its `workdir` once. [Sandbox configuration](docs/subagent-processes.md#sandbox-configuration)
+The agent form’s **Workspace** section sets the `sandbox` object: a `provider` (`local`, `e2b`, `vercel` or `runtime`), its `api_key` and existing sandbox `id` for a cloud provider, an `encryption_key` and `workdir` for kept local workspaces, a `copy_local_workdir` folder of starting text files (hidden files and folders skipped, 64 MiB at most) and the granted `permissions`. Each session gets its own local workspace, shared with the agents it spawns. A cloud sandbox serves every session, and the folder is copied into its `workdir` once.
 
 ### Observability
 
@@ -113,13 +102,13 @@ To send a request once to a second model when `model` is missing (HTTP 404) or f
 | `api_key` | Secret: the provider key. |
 | `system` | The system prompt. |
 | `mcp_servers` | Rows of `url`, an optional `name` (`server-N` by default), and either `bearer_token` (secret) or `oauth` {`issuer`, `client_id`, `client_secret` (secret), `scopes`}. |
-| `sandbox` | The workspace; see [Sandbox configuration](docs/subagent-processes.md#sandbox-configuration). |
+| `sandbox` | The workspace, described under Sandbox above. |
 | `spawn_agents` | Gives agents the spawn and message tools. |
 | `allowed_worker_tools` | Regular expressions for the external tools spawned agents receive. |
 | `profiling`, `trace_output`, `profiling_token` (secret) | Tracing; see Observability. |
 | `allowed_origins` | Other browser origins allowed to call the chat routes: `/v1/models`, `/groups/{id}/v1/chat/completions`, `/groups` and `/groups/events`. |
 
-Every field tagged `secret:"true"` in Go comes back from `GET` as a mask and never reaches a log. Send a mask back unchanged to keep the saved secret, unless where it goes changed: a new `provider` or `base_url` for `api_key`, a new server `url` or `issuer` for an MCP secret, or a new sandbox `provider` or `id` for its `api_key` needs the secret entered again. `GET /agent/secrets` lists their JSON paths, which the form masks.
+Every secret field comes back from `GET` as a mask and never reaches a log. Send a mask back unchanged to keep the saved secret, unless where it goes changed: a new `provider` or `base_url` for `api_key`, a new server `url` or `issuer` for an MCP secret, or a new sandbox `provider` or `id` for its `api_key` needs the secret entered again. `GET /agent/secrets` lists their JSON paths, which the form masks.
 
 **Chat endpoint.** Each chat is a session that the agent remembers. Send the model name `agent` and the new user message to `POST /groups/{id}/v1/chat/completions`, where `{id}` is the session’s ID of 1 to 64 letters, digits, hyphens or underscores. The agent answers the last user message and keeps the rest of the session itself. Your client can receive a complete reply or request a stream. `GET /groups` lists the sessions, latest message first. `GET /groups/events` streams every session’s messages, including its agents’ messages, as server-sent events and replays those after `Last-Event-ID`.
 
@@ -127,7 +116,6 @@ Every field tagged `secret:"true"` in Go comes back from `GET` as a mask and nev
 
 **MCP tools.** An agent can call tools exposed by a connected Model Context Protocol (MCP) server. For workspace files, the host grants the agent permission to read, write, or both.
 
-**Embedding in Go.** The `genesis` package is the control plane process that runs your agent. Build a `genesis.Config` and pass it to `genesis.Open(ctx, cfg)`, or serve `genesis.NewServer(ctx, opts...)` for the form and `/agent` routes. Call `runtime.AddTo(engine.NewLocalClient())` to run the configured agent in your process or serve `runtime.Handler()` over HTTP behind your own sign-in. When spawning is enabled, pass the absolute path of the trusted `agent-engine` executable built with your host using `genesis.WithWorkerExecutable(path)`. `Open` fails without it and never searches `PATH`. Close the runtime when your application finishes. [Go example](genesis/example_test.go)
 
 ### Connect Gmail tools
 
@@ -146,7 +134,7 @@ Add this server to `mcp_servers` to use Gmail’s `list_labels` tool. In the age
 }
 ```
 
-Open the Chat URL and select **Connect** beside the server, **gmail** when its `name` is set through the API and otherwise `server-N` by its row. After you authorize the app, the next turn can use the connected tools. `agent-engine` reconnects them at the next start unless `-agent-config-audit-path` is empty. In Go, pass `genesis.WithOpenURL(func(context.Context, string) error)` to `genesis.Open` and call `runtime.ConnectMCP(ctx, "gmail")` on the user’s request. Use a separate runtime for each Google user.
+Open the Chat URL and select **Connect** beside the server, **gmail** when its `name` is set through the API and otherwise `server-N` by its row. After you authorize the app, the next turn can use the connected tools. `agent-engine` reconnects them at the next start unless `-agent-config-audit-path` is empty.
 
 ## Next design milestone — U.S. federal deployments
 
@@ -165,10 +153,10 @@ Each engine is one agent behind an OpenAI-compatible endpoint, with its own conf
 - **LLM gateway with tracing.** Put the engine between your apps and providers such as OpenAI, Together AI or any OpenAI-compatible endpoint, the way teams use LiteLLM or Portkey. Send OTLP traces to Langfuse, Arize Phoenix, Datadog, Honeycomb or Grafana Tempo.
 - **Personal agent fleets.** Run one engine per employee or customer, each with its own agent config, OAuth connections such as Gmail, and encrypted workspace. This is the “AI assistant for every employee” or per-tenant agent in a multi-tenant SaaS product.
 - **Agent swarms and multi-agent systems.** Run one engine per pod or VM behind a local proxy or sidecar, and run many on one host or a Kubernetes cluster. The engine accepts loopback connections only. Inside one engine, agents spawn named peers that message each other, similar to orchestrator-worker patterns in CrewAI, AutoGen, LangGraph or the OpenAI Agents SDK.
-- **Background coding and research agents.** From a Go host, give an agent a cloud sandbox on E2B, Vercel or Runtime and let it read, write and delegate work without touching your machine, like Codex, Claude Code or Devin-style agents.
+- **Background coding and research agents.** Give an agent a cloud sandbox on E2B, Vercel or Runtime and let it read, write and delegate work without touching your machine, like Codex, Claude Code or Devin-style agents.
 - **Private and on-premises AI.** Keep files in an encrypted local workspace, route inference to a self-hosted OpenAI-compatible server such as vLLM or Ollama, and keep traces in your own collector for regulated or air-gapped environments.
 - **Chat front ends.** Any client that speaks the OpenAI API, such as Open WebUI or LibreChat, can select the agent as model `agent` and gain its MCP tools. Run the client on the same host, or reach the engine through a local proxy or sidecar.
 
-## Contributing
+## License
 
-[Run the tests and build release binaries](docs/contributing.md). To embed the source from another local module, add a Go `replace` for `github.com/NeosphereInc/agentplane` pointing to this directory. [Apache License 2.0](LICENSE)
+[Apache License 2.0](LICENSE)
